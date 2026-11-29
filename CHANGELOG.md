@@ -49,6 +49,7 @@ All notable changes to this project are documented here. The format follows
 - Docs: `Redacted<T>` is described as having no unnamed constructor and two named public ones (`without_content` and
   `account_data`) that wrap any value, in place of "no public constructor"; the module docs of the Policy Guard and
   the Privacy Shield say what each module does.
+- The README gives the number of tests that pass on each platform (251 on macOS, 243 on Linux) in place of one figure.
 
 ## [1.0.0] - 2026-11-26
 

@@ -237,13 +237,14 @@ Requirements: `rustup` (the toolchain, Rust 1.99.1, is pinned in [`rust-toolchai
 Linux, the system libcurl (`libcurl4-openssl-dev` on Debian and Ubuntu).
 
 ```bash
-cargo test                                   # 250 tests, offline; 15 are ignored (see below)
+cargo test                                   # offline; 251 tests pass on macOS, 243 on Linux; 15 are ignored
 cargo clippy --all-targets -- -D warnings
 cargo fmt --all --check
 ```
 
-The ignored tests need things `cargo test` must not assume: three reach the public internet, nine need the name-model
-files, and three are doc examples that are not meant to run.
+`cargo test` passes 251 tests on macOS and 243 on Linux: the eight tests of the `NSURLSession` backend run only on
+macOS. The 15 ignored tests need things `cargo test` must not assume: three reach the public internet, nine need the
+name-model files, and three are doc examples that are not meant to run.
 
 ### Running the privacy eval (R-suite)
 
