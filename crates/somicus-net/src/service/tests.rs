@@ -149,6 +149,42 @@ async fn an_answer_over_the_limit_is_refused_not_truncated() -> Result<(), NetEr
     Ok(())
 }
 
+/// Accepts one connection on `listener` and keeps it open without ever answering.
+async fn accept_and_never_answer(listener: TcpListener) -> Result<(), NetError> {
+    let (_socket, _) = listener.accept().await?;
+    std::future::pending().await
+}
+
+// The clock starts paused: Tokio moves it to the next timer when no task can run, so the limit passes without a wait.
+#[tokio::test(start_paused = true)]
+async fn a_plain_http_request_without_an_answer_ends_at_the_time_limit() -> Result<(), NetError> {
+    let listener = TcpListener::bind("127.0.0.1:0").await?;
+    let port = listener.local_addr()?.port();
+    let server = tokio::spawn(accept_and_never_answer(listener));
+    let url = format!("http://127.0.0.1:{port}/v1/me");
+    let started = tokio::time::Instant::now();
+    let sent = send(ServiceRequest {
+        method: Method::Get,
+        url: &url,
+        body: None,
+        authorization: None,
+        dpop: None,
+    })
+    .await;
+    let waited = started.elapsed();
+    server.abort();
+    assert!(
+        matches!(&sent, Err(NetError::Connection(message)) if message == "the HTTP request timed out"),
+        "{sent:?}"
+    );
+    let limit = Duration::from_secs(MAX_SECONDS);
+    assert!(
+        limit <= waited && waited < limit + Duration::from_secs(1),
+        "{waited:?}"
+    );
+    Ok(())
+}
+
 #[tokio::test]
 async fn refuses_header_injection_and_other_schemes() {
     let injected = send(ServiceRequest {

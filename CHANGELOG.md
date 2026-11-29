@@ -28,6 +28,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- `send` ends a plain-HTTP request to a loopback address after the same 25 seconds as an HTTPS request.
 - CI runs fmt, Clippy and the tests on Linux and macOS, Clippy on Windows and rustdoc with warnings denied; every
   action is pinned by commit.
 - Removed the placeholder `Transport`, `SessionConnection`, `BoxFuture`, `UrlSessionTransport`, `ProxyConfig` and

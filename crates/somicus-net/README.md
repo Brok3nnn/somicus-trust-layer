@@ -11,10 +11,10 @@ process calls, and `deny.toml` keeps HTTP clients and the system stacks' binding
 
 - **`send`**, the one request path to the Somicus services. `ServiceRequest::body` is
   `Option<Redacted<Vec<u8>>>`. Plain HTTP goes only to a loopback address; tokens and DPoP proofs travel in headers;
-  no answer is read past `MAX_RESPONSE_BYTES` (8 MiB); an HTTPS request ends within 25 seconds. The shared half in
-  `src/native/` checks the URL (HTTPS only, no credentials) and the headers, refuses to send while the environment
-  names a TLS key log (`SSLKEYLOGFILE`), and holds the limits; each system has one module, and `conformance.rs` holds
-  the checks the macOS and Linux backends' tests run against a loopback server:
+  no answer is read past `MAX_RESPONSE_BYTES` (8 MiB); a request ends within 25 seconds, over HTTPS and over plain
+  HTTP alike. The shared half in `src/native/` checks the URL (HTTPS only, no credentials) and the headers, refuses to
+  send while the environment names a TLS key log (`SSLKEYLOGFILE`), and holds the limits; each system has one module,
+  and `conformance.rs` holds the checks the macOS and Linux backends' tests run against a loopback server:
   - **Windows: WinHTTP** (`src/native/winhttp.rs`). TLS 1.2 or 1.3, the Windows certificate store, the system's proxy
     settings, no cookies, automatic sign-in off (a proxy's 407 is an error), no redirects, time-outs from what is left
     of the request's budget.

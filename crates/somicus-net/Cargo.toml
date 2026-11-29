@@ -39,3 +39,5 @@ curl = { workspace = true }
 [dev-dependencies]
 somicus-telemetry = { workspace = true, features = ["testing"] }
 somicus-uigraph = { workspace = true }
+# Tokio's paused clock, so the test of the 25-second limit does not wait for it.
+tokio = { workspace = true, features = ["test-util"] }

@@ -2,11 +2,13 @@
 //! RFC 9449 headers. Plain HTTP goes only to a loopback address, the backend on this machine; HTTPS goes through the
 //! system's own stack inside the process (`WinHTTP`, `NSURLSession`, libcurl; the `native` submodule). Every body is
 //! [`Redacted`], the access token and proof travel only in headers, never on a command line, no answer is read past
-//! [`MAX_RESPONSE_BYTES`], and `Debug` shows neither credentials nor bodies.
+//! [`MAX_RESPONSE_BYTES`], a request that takes longer than 25 seconds fails, and `Debug` shows neither credentials nor
+//! bodies.
 
 use std::fmt;
 use std::fmt::Write as _;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::time::Duration;
 
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
@@ -26,7 +28,7 @@ use native as https;
 /// The most bytes this crate reads of what a service sends back. A longer answer is refused, never cut short.
 pub const MAX_RESPONSE_BYTES: usize = 8 * 1024 * 1024;
 
-/// The longest an HTTPS request to a service may take, in seconds.
+/// The longest a request to a service may take, in seconds, over HTTPS and over plain HTTP alike.
 const MAX_SECONDS: u64 = 25;
 
 /// The HTTP methods the services use.
@@ -245,21 +247,28 @@ async fn send_http(request: ServiceRequest<'_>) -> Result<ServiceResponse, NetEr
         "Content-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
     );
-    #[expect(
-        clippy::disallowed_methods,
-        reason = "the plain-HTTP path, to a loopback address only (checked above)"
-    )]
-    let mut stream = TcpStream::connect(address)
-        .await
-        .map_err(|error| NetError::Connection(format!("could not reach {address}: {error}")))?;
     let mut message = head.into_bytes();
     message.extend_from_slice(&body);
-    stream.write_all(&message).await?;
-    let mut raw = Vec::new();
-    let allowed = u64::try_from(MAX_RESPONSE_BYTES)
-        .unwrap_or(u64::MAX)
-        .saturating_add(1);
-    (&mut stream).take(allowed).read_to_end(&mut raw).await?;
+    let exchange = async {
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "the plain-HTTP path, to a loopback address only (checked above)"
+        )]
+        let mut stream = TcpStream::connect(address)
+            .await
+            .map_err(|error| NetError::Connection(format!("could not reach {address}: {error}")))?;
+        stream.write_all(&message).await?;
+        let mut raw = Vec::new();
+        let allowed = u64::try_from(MAX_RESPONSE_BYTES)
+            .unwrap_or(u64::MAX)
+            .saturating_add(1);
+        (&mut stream).take(allowed).read_to_end(&mut raw).await?;
+        Ok::<_, NetError>(raw)
+    };
+    // One limit for connecting, sending and reading the answer, as on the HTTPS path.
+    let raw = tokio::time::timeout(Duration::from_secs(MAX_SECONDS), exchange)
+        .await
+        .map_err(|_| NetError::Connection("the HTTP request timed out".to_owned()))??;
     if raw.len() > MAX_RESPONSE_BYTES {
         return Err(too_large());
     }
@@ -276,7 +285,8 @@ async fn send_http(request: ServiceRequest<'_>) -> Result<ServiceResponse, NetEr
 ///
 /// # Errors
 /// Returns [`NetError`] when the service cannot be reached, the URL or a header value is not valid, a plain `http://`
-/// URL names another machine, the answer is larger than [`MAX_RESPONSE_BYTES`], or it has no HTTP status.
+/// URL names another machine, the request takes longer than 25 seconds, the answer is larger than
+/// [`MAX_RESPONSE_BYTES`], or it has no HTTP status.
 pub async fn send(request: ServiceRequest<'_>) -> Result<ServiceResponse, NetError> {
     let span = somicus_telemetry::span!(
         INFO,
