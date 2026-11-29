@@ -1,8 +1,8 @@
-//! Privacy Shield on-device redaction and pseudonymization engine (ADR-0014).
+//! The Privacy Shield (ADR-0014): replaces what the recognizers find in a text, a screen digest or a UI graph with
+//! tokens from its [`TokenVault`] and returns the result as a [`Redacted<T>`]. [`PrivacyShield::rehydrate`] puts the
+//! values back into a model's answer on the device.
 //!
-//! Encapsulates classification, entity recognition, token vault management,
-//! and wrapping into [`Redacted<T>`] before network transmission.
-//!
+//! A text classified as secret becomes one token, and so does a personal one in which the recognizers find nothing.
 //! Overlapping matches become one token, a recognizer that cannot run redacts the whole text, window URLs keep only
 //! their origin and executable paths only their file name.
 
@@ -191,31 +191,28 @@ impl PrivacyShield {
             .and_then(|a| a.app_id.as_deref())
             .unwrap_or("app");
 
-        // 1. Redact window titles; a window's URL keeps only its origin
+        // Window titles; a window's URL keeps only its origin.
         for win in &mut cloned.windows {
             let redacted_title = self.redact_text(&win.title);
             win.title = ClassifiedText::personal(redacted_title.into_inner());
             win.url = win.url.as_deref().and_then(url_origin);
         }
 
-        // 2. Redact nodes
+        // Each node's name, description and value.
         for node in &mut cloned.nodes {
             let mut name_changed = false;
 
-            // Name
             let new_name = self.redact_text(&node.name).into_inner();
             if new_name != node.name.raw_text() {
                 node.name = ClassifiedText::personal(new_name);
                 name_changed = true;
             }
 
-            // Description
             if let Some(desc) = &node.description {
                 let new_desc = self.redact_text(desc).into_inner();
                 node.description = Some(ClassifiedText::personal(new_desc));
             }
 
-            // Value
             if let Some(val) = &node.value {
                 let new_val = self.redact_text(val).into_inner();
                 node.value = Some(ClassifiedText::personal(new_val));
@@ -255,7 +252,7 @@ impl PrivacyShield {
             }
         }
 
-        // 3. An executable's path keeps only its file name: the folders can name the person.
+        // An executable's path keeps only its file name: the folders can name the person.
         for app in &mut cloned.apps {
             let kept = app
                 .exe_path

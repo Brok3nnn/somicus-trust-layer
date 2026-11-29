@@ -40,6 +40,9 @@ All notable changes to this project are documented here. The format follows
   the conformance suite runs on, the website icon as one of two requests without a redacted body, the size of the
   built-in deny list, stale comments and rustdoc warnings. References to unpublished documents are gone, and the ADR
   index lists the app-internal records the code cites.
+- Docs: `Redacted<T>` is described as having no unnamed constructor and two named public ones (`without_content` and
+  `account_data`) that wrap any value, in place of "no public constructor"; the module docs of the Policy Guard and
+  the Privacy Shield say what each module does.
 
 ## [1.0.0] - 2026-11-26
 

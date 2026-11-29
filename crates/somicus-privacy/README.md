@@ -19,10 +19,12 @@ The on-device Privacy Shield: find personal data in text, replace it with revers
   is zeroized on drop, and **rehydrates** model answers for display on the device. The same value maps to the same
   token within a session; overlapping matches become one token; when a recognizer cannot run, the whole text becomes
   one token. Window URLs keep only their origin and executable paths only their file name.
-- **Owns the `Redacted<T>` brand**: no public constructor, no `From<T>`, no `Deserialize`, and a `Debug` that never
-  prints the value. The named ways in besides the shield are `Redacted::without_content` (framing, identifiers,
-  credentials), `Redacted::account_data` (the product's own sign-in forms) and `Redacted::map` on an already branded
-  value; their call sites are the audit points. `compile_fail` examples on the type show the rest does not compile.
+- **Owns the `Redacted<T>` brand**: no unnamed constructor (`Redacted::new` is private to the crate, and there is no
+  `From<T>` and no `Deserialize`) and a `Debug` that never prints the value. Two named constructors are public and
+  wrap any value without checking it: `Redacted::without_content` (framing, identifiers, credentials) and
+  `Redacted::account_data` (the product's own sign-in forms). With `Redacted::map` on an already branded value they
+  are the three escape hatches; their call sites are the audit points. `compile_fail` examples on the type show the
+  rest does not compile.
 - Does not send anything, log content or persist the vault.
 
 ## Public API

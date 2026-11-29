@@ -1,12 +1,15 @@
 //! The egress brand: only Privacy Shield output, or reviewed non-content framing, may leave the device.
 //!
-//! See ADR-0014. [`Redacted<T>`] has no public constructor and no `From<T>`: the
-//! [`PrivacyShield`](crate::PrivacyShield) creates it, and brand-preserving combinators ([`Redacted::map`],
-//! [`Redacted::zip`], `collect`) carry it through serialization. [`Redacted::without_content`] is the only other way
-//! in, for protocol framing, identifiers and credentials that carry no screen or user content; [`Redacted::account_data`]
-//! brands what the person types into Somicus's own sign-in and registration forms for the Somicus identity service
-//! (ADR-0032). Both are explicit, named escape hatches: every call site is an audit point, easy to find with grep. The
-//! brand cannot be deserialized from untrusted input, and `Debug` never prints the value.
+//! See ADR-0014. [`Redacted<T>`] has no unnamed constructor: `new` is private to this crate, and there is no `From<T>`
+//! and no `Deserialize`. The [`PrivacyShield`](crate::PrivacyShield) creates it, and [`Redacted::zip`], `collect` and
+//! [`Redacted::to_json_bytes`] carry the brand through serialization.
+//!
+//! Three public functions are escape hatches, because the type cannot check what they are given. Two are named
+//! constructors that wrap any value: [`Redacted::without_content`], for protocol framing, identifiers and credentials
+//! that carry no screen or user content, and [`Redacted::account_data`], for what the person types into Somicus's own
+//! sign-in and registration forms for the Somicus identity service (ADR-0032). The third is [`Redacted::map`], which
+//! keeps the brand on whatever its closure returns. Every call site of the three is an audit point, easy to find with
+//! grep. `Debug` never prints the value.
 
 use std::fmt;
 use std::ops::Deref;
@@ -27,7 +30,8 @@ use serde::{Serialize, Serializer};
 /// assert!(!branded.as_inner().contains("jane.doe@example.com"));
 /// ```
 ///
-/// Code outside this crate cannot brand a raw value by construction, conversion or deserialization:
+/// Code outside this crate can brand a raw value only with the named constructors [`Redacted::without_content`] and
+/// [`Redacted::account_data`], or inside [`Redacted::map`]. `new`, a conversion and deserialization do not compile:
 ///
 /// ```compile_fail,E0624
 /// let leaked = somicus_privacy::Redacted::new(String::from("jane.doe@example.com"));
@@ -82,7 +86,8 @@ impl<T> Redacted<T> {
         &self.inner
     }
 
-    /// Transforms the value while keeping the brand, for example to serialize it.
+    /// Transforms the value while keeping the brand, for example to serialize it. The brand stays on whatever
+    /// `transform` returns, so every call site is an audit point.
     #[must_use]
     pub fn map<U>(self, transform: impl FnOnce(T) -> U) -> Redacted<U> {
         Redacted::new(transform(self.inner))

@@ -61,8 +61,9 @@ recognition](crates/somicus-privacy/src/recognizers/names.rs) covers English, Ge
 session tokens in a [`TokenVault`](crates/somicus-privacy/src/vault.rs) that lives only in memory and is zeroized on
 drop.
 
-The output is branded. [`Redacted<T>`](crates/somicus-privacy/src/redacted.rs) has a private constructor, no
-`From<T>`, no `Deserialize`, and a `Debug` that prints `Redacted(…)`:
+The output is branded. [`Redacted<T>`](crates/somicus-privacy/src/redacted.rs) has no unnamed constructor (`new` is
+private to the crate, and there is no `From<T>` and no `Deserialize`), two named public constructors that wrap any
+value, and a `Debug` that prints `Redacted(…)`:
 
 ```rust
 pub struct Redacted<T> {
@@ -75,13 +76,17 @@ impl<T> Redacted<T> {
 
     /// Brands protocol framing, identifiers or credentials that carry no screen or user content.
     pub const fn without_content(value: T) -> Self { Self { inner: value } }
+
+    /// Brands account data the person typed into Somicus's own sign-in or registration form.
+    pub const fn account_data(value: T) -> Self { Self { inner: value } }
     // …
 }
 ```
 
 `compile_fail` doc tests on the type show that `Redacted::new(raw)`, `raw.into()` and `serde_json::from_str` do not
-compile outside the crate. The only ways in are the shield, the named `without_content` and `account_data`
-constructors, and `map` on an already branded value: every one of them is a greppable audit point.
+compile outside the crate. The only ways in are the shield, the two named constructors `without_content` and
+`account_data`, which do not check what they wrap, and `map` on an already branded value: every call site of these
+three functions is a greppable audit point.
 
 ### `somicus-net`: the only egress path
 

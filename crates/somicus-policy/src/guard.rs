@@ -1,6 +1,7 @@
-//! Policy Guard engine enforcing on-device security, risk boundaries, and user intent.
+//! The Policy Guard: decides whether a step the agent proposes is permitted, waits for the person's confirmation or is
+//! denied (ADR-0013), and installs signed policy bundles.
 //!
-//! Enforces:
+//! It enforces:
 //! - Hard invariants: R5 always denied; denied apps always blocked; nothing runs at L0 (answer only).
 //! - The autonomy cap of the active bundle: L1 for the personal default, L3 for [`PolicyBundle::personal_do`].
 //! - Physical confirmation binding for R3 and R4 actions at every level, unless the person switched confirmations off
@@ -329,13 +330,13 @@ fn denial(
     effective_autonomy: AutonomyLevel,
 ) -> Option<Denial> {
     if candidate.risk == RiskClass::R5 {
-        // 1. Hard Invariant: R5 is ALWAYS prohibited under all policies
+        // R5 is denied under every policy.
         Some(Denial::Prohibited)
     } else if !bundle.is_app_allowed(candidate.app_id) {
-        // 2. App allow/deny check, with the built-in deny list as a floor
+        // The bundle's app lists, with the built-in deny list as a floor.
         Some(Denial::AppNotAllowed)
     } else if effective_autonomy == AutonomyLevel::L0 {
-        // 3. At L0 (answer only) nothing is performed, whatever the risk.
+        // At L0 (answer only) nothing is performed, whatever the risk.
         Some(Denial::AnswerOnly)
     } else {
         None
@@ -348,8 +349,8 @@ fn permit_or_confirm(
     candidate: &ActionCandidate<'_>,
     effective_autonomy: AutonomyLevel,
 ) -> PolicyDecision {
-    // 4. Physical confirmation binding
-    // At L1 (Show): Somicus never executes directly; only points & explains
+    // At L1 (show) Somicus points and explains, and never performs a step directly: every step waits for a
+    // confirmation, whatever its risk.
     if effective_autonomy == AutonomyLevel::L1 {
         return PolicyDecision::RequireConfirmation {
             action_hash: candidate.action_hash.clone(),
