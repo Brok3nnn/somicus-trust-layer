@@ -16,6 +16,10 @@ All notable changes to this project are documented here. The format follows
 - Only `somicus-net` may open connections: Clippy's `disallowed-methods` rejects socket, DNS and process calls in every
   other crate, `deny.toml` keeps the `windows` and `objc2-foundation` bindings in `somicus-net` as it does `curl`, and
   CI runs `cargo deny check`.
+- `somicus-policy` builds on ed25519-dalek 3.0.0 and curve25519-dalek 5.1.0, the release that fixes RUSTSEC-2026-0620
+  in its AVX-512 backend. curve25519-dalek 4.1.3 compiles that backend only on nightly Rust, so builds on the pinned
+  stable toolchain did not include it. The keys in the crate's API (`PolicyBundle::sign`, `sign_payload`,
+  `TrustedKeys::new`, `key_id`) are now ed25519-dalek 3 types, and sha2 moves to 0.11.2, so the tree keeps one copy.
 
 ### Changed
 
