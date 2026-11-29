@@ -11,8 +11,7 @@ policy guard that decides what an AI agent may do on your computer.
 
 Somicus is a desktop AI co-pilot. With your consent it reads the window in front of you through the operating
 system's accessibility APIs, and then answers your question, shows you where to click, or does the steps itself. The
-full product (the desktop app, the backend and the agent runtime) is proprietary and **not open source**; see
-[landingsomicus.vercel.app](https://landingsomicus.vercel.app).
+full product (the desktop app, the backend and the agent runtime) is proprietary and **not open source**.
 
 ## What this repository contains, and why it is open
 
