@@ -7,6 +7,36 @@ policy guard that decides what an AI agent may do on your computer.
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Rust 1.99.1](https://img.shields.io/badge/rust-1.99.1-orange.svg)](rust-toolchain.toml)
 
+## Try it
+
+```bash
+cargo run -p somicus-privacy --example redact
+```
+
+```text
+Before redaction:
+  Customer: Jane Smith asked for a refund of invoice 2291.
+  E-mail jane.smith@example.com, phone +44 20 7946 0958.
+  Refund account: IBAN GB82 WEST 1234 5698 7654 32.
+
+After redaction:
+  Customer: ⟦PERSON_1⟧ asked for a refund of invoice 2291.
+  E-mail ⟦EMAIL_1⟧, phone ⟦PHONE_1⟧.
+  Refund account: IBAN ⟦IBAN_1⟧.
+
+Values kept in the in-memory token vault: 4
+
+An answer that uses the tokens, as a model would send it:
+  Send the refund confirmation to ⟦EMAIL_1⟧ and address ⟦PERSON_1⟧ by name.
+
+The same answer, rehydrated on the device:
+  Send the refund confirmation to jane.smith@example.com and address Jane Smith by name.
+```
+
+The [example](crates/somicus-privacy/examples/redact.rs) runs synthetic data through the Privacy Shield with its
+rules only: no name model and no network. The rules find the name because the cue word `Customer:` comes before it;
+most names need the name model (see [Status and limitations](#status-and-limitations)).
+
 ## What Somicus is
 
 Somicus is a desktop AI co-pilot. With your consent it reads the window in front of you through the operating
@@ -234,7 +264,7 @@ of the person names; with the name model, 95.2 % of the names. Details: [evals/p
 ```text
 .
 ├── crates/
-│   ├── somicus-privacy/     Privacy Shield, token vault, Redacted<T>
+│   ├── somicus-privacy/     Privacy Shield, token vault, Redacted<T> (+ redact example)
 │   ├── somicus-net/         the only egress path: send, Downloader, site icon
 │   ├── somicus-policy/      Policy Guard, risk, trusted intent, signed bundles
 │   ├── somicus-ner/         hash-pinned DistilBERT name recognizer (+ convert_name_model example)

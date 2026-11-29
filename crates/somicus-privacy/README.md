@@ -37,6 +37,12 @@ The on-device Privacy Shield: find personal data in text, replace it with revers
   (`passes_luhn_checksum`, `passes_iban_checksum`, `passes_de_steuer_id_checksum`, `passes_hu_tax_id_checksum`,
   `passes_hu_taj_checksum`), `EntityType`, `PatternCategory`, `RecognizedEntity`, `PatternMatch` and `NameMatch`.
 
+## Example
+
+`cargo run -p somicus-privacy --example redact` redacts a short synthetic text with the rules only (no name model, no
+network), prints it before and after, and rehydrates an answer that uses two of the tokens
+([`examples/redact.rs`](examples/redact.rs)).
+
 ## Dependencies
 
 `somicus-uigraph` (`ClassifiedText`, `PrivacyClass` and the graph types), `somicus-telemetry`, `regex`, `serde`,

@@ -21,6 +21,11 @@ All notable changes to this project are documented here. The format follows
   stable toolchain did not include it. The keys in the crate's API (`PolicyBundle::sign`, `sign_payload`,
   `TrustedKeys::new`, `key_id`) are now ed25519-dalek 3 types, and sha2 moves to 0.11.2, so the tree keeps one copy.
 
+### Added
+
+- `cargo run -p somicus-privacy --example redact`: a rules-only example that prints a synthetic text before and after
+  redaction and rehydrates an answer that uses two of the tokens. The README shows its output.
+
 ### Changed
 
 - CI runs fmt, Clippy and the tests on Linux and macOS, Clippy on Windows and rustdoc with warnings denied; every
