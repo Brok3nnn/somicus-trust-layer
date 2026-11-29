@@ -283,7 +283,7 @@ of the person names; with the name model, 95.2 % of the names. Details: [evals/p
 
 ## Status and limitations
 
-- **In development.** This is the trust layer of a product that is still in development, published as version 1.0.0
+- **In development.** This is the trust layer of a product that is still in development, published as version 1.0.1
   of this repository, not of Somicus.
 - **Only part of the product is public.** Screen capture, actuation, the desktop app, the agent runtime and the backend
   are private, so the crates are libraries without their callers here. Claims about how the product uses them are

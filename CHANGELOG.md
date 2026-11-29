@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-29
+
+Changes since the first public release: dependency updates, stricter egress and redaction rules, a runnable example
+and documentation corrections.
+
 ### Security
 
 - `somicus-ner` builds on candle 0.11.1 (removes the vulnerable zip 7 from the dependency tree; the affected code
@@ -75,5 +80,6 @@ First public release of the Somicus trust layer, taken from the private Somicus 
 - Tests that need the name model files are marked `#[ignore]` and fail, instead of skipping, when run without them.
 - Telemetry test captures register a global no-op dispatcher, so parallel `cargo test` runs record every span.
 
-[Unreleased]: https://github.com/Brok3nnn/somicus-trust-layer/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Brok3nnn/somicus-trust-layer/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Brok3nnn/somicus-trust-layer/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Brok3nnn/somicus-trust-layer/releases/tag/v1.0.0

@@ -1560,7 +1560,7 @@ dependencies = [
 
 [[package]]
 name = "somicus-ner"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "candle-core",
  "candle-nn",
@@ -1577,7 +1577,7 @@ dependencies = [
 
 [[package]]
 name = "somicus-net"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "block2",
  "curl",
@@ -1594,7 +1594,7 @@ dependencies = [
 
 [[package]]
 name = "somicus-policy"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -1610,7 +1610,7 @@ dependencies = [
 
 [[package]]
 name = "somicus-privacy"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "regex",
  "serde",
@@ -1623,7 +1623,7 @@ dependencies = [
 
 [[package]]
 name = "somicus-privacy-evals"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "somicus-ner",
  "somicus-privacy",
@@ -1632,7 +1632,7 @@ dependencies = [
 
 [[package]]
 name = "somicus-telemetry"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "tracing",
  "tracing-subscriber",
@@ -1640,7 +1640,7 @@ dependencies = [
 
 [[package]]
 name = "somicus-uigraph"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "proptest",
  "serde",
